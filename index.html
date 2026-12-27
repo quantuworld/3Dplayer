@@ -1,0 +1,1975 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Neon Clash • Đấu trường 3D</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: #0c0925;
+        color: white;
+        font:
+          600 16px Arial,
+          sans-serif;
+        user-select: none;
+        --a: #42f7ff;
+        --b: #ff415d;
+        --lime: #edff46;
+        --u: min(1vw, 1.72vh);
+      }
+      canvas,
+      #menu,
+      #hud,
+      .veil {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        background: #0b0d25dd;
+        border: 1px solid #ffffff42;
+        cursor: pointer;
+        transition:
+          filter 0.12s,
+          background 0.12s,
+          transform 0.12s;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.6em;
+        border-radius: 7px;
+        padding: 0.72em 1.05em;
+      }
+      button:hover {
+        background: #303056;
+        filter: brightness(1.16);
+        transform: translateY(-2px);
+      }
+      button:active {
+        transform: translateY(1px);
+      }
+      button:focus-visible {
+        outline: 3px solid white;
+        outline-offset: 3px;
+      }
+      svg {
+        width: 1.28em;
+        height: 1.28em;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      #menu,
+      #hud {
+        background: linear-gradient(0deg, #06071cf5, transparent 23%, transparent 82%, #06071c73);
+      }
+      header {
+        position: absolute;
+        top: 3.6%;
+        left: 3.2%;
+        right: 3.2%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: clamp(12px, 1.05vw, 18px);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.75em;
+        font-weight: 1000;
+        letter-spacing: 0.12em;
+        font-style: italic;
+      }
+      .brand svg {
+        width: 3.2em;
+        height: 2.4em;
+        stroke: none;
+      }
+      nav {
+        display: flex;
+        gap: 0.6em;
+      }
+      nav button {
+        height: 3em;
+        padding: 0 0.9em;
+      }
+      #logo {
+        position: absolute;
+        width: calc(35 * var(--u));
+        height: auto;
+        left: 50%;
+        top: 11%;
+        transform: translateX(-50%);
+        stroke: none;
+        filter: drop-shadow(0 6px 0 #100929) drop-shadow(0 6px 16px #1b0b4b);
+      }
+      #choose {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: calc(24 * var(--u));
+        font-size: calc(1.28 * var(--u));
+        display: grid;
+        gap: 0.7em;
+      }
+      .action {
+        border-radius: 4px;
+        transform: skew(-8deg);
+        font-weight: 1000;
+        font-style: italic;
+        letter-spacing: 0.025em;
+        height: 3.35em;
+        font-size: 1.06em;
+        border: 2px solid #fffd;
+        box-shadow: 0 5px 0 #08091a90;
+      }
+      .action:hover {
+        transform: skew(-8deg) scale(1.035);
+      }
+      .primary,
+      .primary:hover {
+        background: var(--lime);
+        border-color: var(--lime);
+        color: #101028;
+        box-shadow:
+          0 5px 0 #899721,
+          0 4px 23px #ebff4638;
+      }
+      .action svg {
+        width: 1.5em;
+        height: 1.5em;
+        transform: skew(8deg);
+      }
+      .action .arr {
+        position: absolute;
+        right: 6%;
+        width: 1.2em;
+      }
+      #levels {
+        display: flex;
+        padding: 0.28em;
+        background: #090920ec;
+        border: 1px solid #ffffff47;
+        border-radius: 7px;
+        font-size: 0.83em;
+        box-shadow: 0 6px 14px #0005;
+      }
+      #levels button {
+        flex: 1;
+        padding: 0.68em 0;
+        border: 0;
+        background: none;
+        white-space: nowrap;
+      }
+      #levels button:hover {
+        color: var(--lime);
+      }
+      #levels .on {
+        background: #393654;
+        color: var(--lime);
+      }
+      #levels .on:before {
+        content: '';
+        width: 0.45em;
+        height: 0.45em;
+        border-radius: 50%;
+        background: currentColor;
+      }
+      .tag {
+        position: absolute;
+        bottom: 5.6%;
+        text-align: center;
+        transform: translateX(-50%);
+        color: var(--c);
+        font-size: calc(1.05 * var(--u));
+        text-shadow: 0 2px 5px #000;
+        white-space: nowrap;
+      }
+      .tag strong,
+      .name {
+        font-size: 2.9em;
+        letter-spacing: 0.045em;
+        font-weight: 1000;
+        font-style: italic;
+        display: block;
+        line-height: 1.18;
+        color: white;
+      }
+      .tag strong:before,
+      .tag strong:after {
+        content: '';
+        display: inline-block;
+        width: 0.44em;
+        height: 0.5em;
+        background: repeating-linear-gradient(90deg, var(--c) 0 25%, transparent 25% 39%);
+        transform: skew(-17deg);
+        margin: 0 0.29em;
+      }
+      .tag span {
+        display: block;
+        margin-top: 0.3em;
+        letter-spacing: 0.04em;
+      }
+      #helpBtn {
+        position: absolute;
+        bottom: 5.9%;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: clamp(12px, calc(1.08 * var(--u)), 20px);
+        border: 0;
+        background: none;
+        color: #eff0ff;
+      }
+      #helpBtn:hover {
+        color: var(--lime);
+      }
+      #hud {
+        pointer-events: none;
+        background: linear-gradient(#050722cc, transparent 22%);
+      }
+      .panel {
+        width: 38%;
+        position: absolute;
+        top: 4%;
+        font-size: calc(1.1 * var(--u));
+      }
+      .name {
+        font-size: 1.8em;
+      }
+      .name small {
+        background: var(--c);
+        font-size: 0.53em;
+        color: #100926;
+        padding: 0.17em 0.6em;
+        vertical-align: middle;
+        display: inline-block;
+        letter-spacing: 0;
+      }
+      .bar {
+        margin: 0.35em 0;
+        background: #241e39;
+        transform: skew(-12deg);
+        border: 2px solid white;
+        height: 1.65em;
+        position: relative;
+        overflow: hidden;
+      }
+      .bar i,
+      .bar b {
+        position: absolute;
+        inset: 0;
+        background: var(--c);
+        transform-origin: left;
+      }
+      .bar b {
+        background: white;
+        transition: transform 0.4s;
+      }
+      .rage {
+        height: 0.63em;
+        width: 68%;
+        border: 1px solid #ffffff75;
+        display: inline-block;
+        vertical-align: middle;
+      }
+      .rage i {
+        background: var(--lime);
+      }
+      .full {
+        color: var(--lime);
+        text-shadow: 0 0 12px #efff41;
+      }
+      .right {
+        text-align: right;
+      }
+      .right .bar {
+        transform: scaleX(-1) skew(-12deg);
+      }
+      #clock {
+        position: absolute;
+        top: 3%;
+        left: 50%;
+        text-align: center;
+        transform: translateX(-50%);
+        font-weight: 1000;
+        font-size: calc(1.14 * var(--u));
+        letter-spacing: 0.07em;
+      }
+      #time {
+        display: block;
+        font-size: 3.4em;
+        line-height: 1.1;
+        font-style: italic;
+        letter-spacing: 0;
+      }
+      #pause {
+        position: absolute;
+        bottom: 4%;
+        right: 3%;
+        pointer-events: auto;
+        font-size: 13px;
+      }
+      .combo {
+        font-size: 2em;
+        font-weight: 1000;
+        font-style: italic;
+        color: var(--c);
+        text-shadow: 2px 3px 0 #100925;
+        margin-top: 1em;
+      }
+      #call {
+        position: absolute;
+        top: 36%;
+        width: 100%;
+        text-align: center;
+        font-size: calc(5.6 * var(--u));
+        font-weight: 1000;
+        font-style: italic;
+        color: var(--lime);
+        text-shadow:
+          0 6px #151236,
+          0 0 35px #06050f;
+      }
+      .veil {
+        display: grid;
+        place-items: center;
+        background: #080720ba;
+        backdrop-filter: blur(6px);
+      }
+      .card {
+        background: linear-gradient(135deg, #202043, #0a0920);
+        border: 1px solid #7875a6;
+        border-radius: 16px;
+        padding: clamp(16px, 3vw, 45px);
+        max-height: 95vh;
+        overflow: auto;
+        width: min(92%, 460px);
+        text-align: center;
+        box-shadow: 0 24px 70px #0008;
+      }
+      h2 {
+        font-size: clamp(24px, 3vw, 44px);
+        font-style: italic;
+        font-weight: 1000;
+        margin: 0 0 0.5em;
+      }
+      .card button {
+        width: 100%;
+        margin-top: 0.65em;
+      }
+      #guide .card {
+        width: min(94%, 640px);
+        font-size: clamp(13px, 1.7vh, 18px);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      td,
+      th {
+        border-bottom: 1px solid #fff2;
+        padding: 0.48em;
+      }
+      td:first-child {
+        text-align: left;
+        color: #cbc9ed;
+      }
+      th:nth-child(2) {
+        color: var(--a);
+      }
+      th:nth-child(3) {
+        color: var(--b);
+      }
+      p {
+        line-height: 1.5;
+        color: #dad9fc;
+      }
+      #guide p {
+        text-align: left;
+        font-weight: 400;
+      }
+      #error {
+        position: fixed;
+        bottom: 20%;
+        width: 100%;
+        text-align: center;
+        background: #200d29;
+        padding: 20px;
+      }
+      @media (max-aspect-ratio: 5/4) {
+        body {
+          --u: 1.17vw;
+        }
+        #logo {
+          top: 15%;
+          width: 48vw;
+        }
+        #choose {
+          font-size: 1.72vw;
+          width: 31vw;
+        }
+        .tag {
+          bottom: 14%;
+          font-size: 1.46vw;
+        }
+      }
+      @media (max-aspect-ratio: 4/5) {
+        #logo {
+          top: 10%;
+          width: 58vw;
+        }
+        #choose {
+          top: 34%;
+          width: 49vw;
+          font-size: 2.7vw;
+        }
+        .tag {
+          bottom: 9%;
+          font-size: 2.2vw;
+        }
+        #helpBtn {
+          bottom: 2%;
+        }
+        .brand span,
+        nav span {
+          display: none;
+        }
+        .panel {
+          font-size: 1.85vw;
+        }
+        #clock {
+          font-size: 1.85vw;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg style="display: none" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="speaker" viewBox="0 0 24 24">
+        <path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14" />
+      </symbol>
+      <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6" /></symbol>
+      <symbol id="monitor" viewBox="0 0 24 24">
+        <rect x="2" y="3" width="20" height="14" rx="2" />
+        <path d="M12 17v4m-5 0h10" />
+      </symbol>
+      <symbol id="pad" viewBox="0 0 24 24">
+        <path d="M8 5h8q4 0 5 6l1 6q-1 5-6-1H8q-5 6-6 1l1-6q1-6 5-6M6 11h4m-2-2v4m7-1h.1m2-2h.1" />
+      </symbol>
+      <symbol id="people" viewBox="0 0 24 24">
+        <circle cx="9" cy="8" r="4" />
+        <path d="M2 20v-1q0-5 7-5t7 5v1M16 4a4 4 0 0 1 0 8m2 3q4 1 4 5" />
+      </symbol>
+      <symbol id="chev" viewBox="0 0 24 24"><path d="M5 6l6 6-6 6m8-12 6 6-6 6" /></symbol>
+    </svg>
+    <canvas id="sky"></canvas>
+    <canvas id="world"></canvas>
+    <section id="menu">
+      <header>
+        <div class="brand">
+          <svg viewBox="0 0 52 38">
+            <path fill="#44faff" d="M1 35 12 3h11L12 35zM16 35 26 6l7 12-6 17z" />
+            <path fill="#ff3762" d="M29 3h10l5 9-6 19-8-13 2-8zM43 3h9l-6 16z" />
+          </svg>
+          <span>ĐẤU TRƯỜNG 3D</span>
+        </div>
+        <nav>
+          <button id="quality" title="Chất lượng đồ họa">
+            <svg><use href="#monitor" /></svg>
+            <span>Đồ họa</span>
+            <b></b>
+          </button>
+          <button id="audio" title="Bật / tắt âm thanh">
+            <svg><use href="#speaker" /></svg>
+          </button>
+        </nav>
+      </header>
+      <svg id="logo" viewBox="0 0 498 218" aria-label="Neon Clash" role="img">
+        <defs>
+          <linearGradient id="ice" x2="0" y2="1">
+            <stop stop-color="white" />
+            <stop offset=".6" stop-color="#fff" />
+            <stop offset="1" stop-color="#93edff" />
+          </linearGradient>
+          <linearGradient id="fire" x2="0" y2="1">
+            <stop stop-color="#ff8262" />
+            <stop offset=".5" stop-color="#ff394f" />
+            <stop offset="1" stop-color="#ff1265" />
+          </linearGradient>
+        </defs>
+        <g transform="translate(48 4) skewX(-12)" fill-rule="evenodd">
+          <path fill="#141031" stroke="#141031" stroke-width="12" d="M19 4H413V100H442V203H5V103H19Z" />
+          <path
+            fill="url(#ice)"
+            d="M23 97V3H53L87 53V3H115V97H86L51 47V97ZM124 3H211V25H154V39H203V60H154V75H211V97H124ZM235 3H302L317 18V82L302 97H235L220 82V18ZM250 26V74H287V26ZM326 97V3H356L390 53V3H418V97H389L354 47V97Z"
+          />
+          <path
+            fill="url(#fire)"
+            d="M18 105H91V129H33V177H91V202H18L3 187V120ZM99 105H129V177H179V202H99ZM183 202L210 105H254L279 202H248L244 183H219L214 202ZM224 161H239L232 128ZM299 105H366V128H312V142H353L367 156V187L352 202H283V178H338V165H298L283 150V121ZM375 105H404V141H434V105H463V202H434V165H404V202H375Z"
+          />
+          <path fill="#45faff" d="M-26 57H15V65H-4ZM-12 74H15V82H3Z" />
+          <path fill="#ff3265" d="M426 73H471L448 81H426ZM426 89H454L437 97H426Z" />
+        </g>
+      </svg>
+      <div id="choose">
+        <button class="action primary" id="solo">
+          <svg><use href="#pad" /></svg>
+          ĐẤU MÁY
+          <svg class="arr"><use href="#chev" /></svg>
+        </button>
+        <div id="levels" aria-label="Độ khó">
+          <button>Dễ</button>
+          <button class="on">Vừa</button>
+          <button>Khó</button>
+        </div>
+        <button class="action" id="duo">
+          <svg><use href="#people" /></svg>
+          2 NGƯỜI
+          <svg class="arr"><use href="#chev" /></svg>
+        </button>
+      </div>
+      <div class="tag" style="--c: var(--a)">
+        <strong>KAI</strong>
+        <span>Tốc độ • Lôi quyền</span>
+      </div>
+      <div class="tag" style="--c: var(--b)">
+        <strong>ONI</strong>
+        <span>Sức mạnh • Hỏa cước</span>
+      </div>
+      <button id="helpBtn">
+        <svg viewBox="0 0 24 24">
+          <rect x="1" y="5" width="22" height="14" rx="2" />
+          <path
+            d="M5 9h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M5 12h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M8 15h8"
+          />
+        </svg>
+        Hướng dẫn chơi
+      </button>
+    </section>
+    <section id="hud" hidden>
+      <div id="clock">
+        <span id="round"></span>
+        <b id="time"></b>
+      </div>
+      <div id="call"></div>
+      <button id="pause">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4" /></svg>
+        Esc
+      </button>
+    </section>
+    <div class="veil" id="dialog" hidden>
+      <div class="card">
+        <h2 id="heading"></h2>
+        <div id="score"></div>
+        <button class="primary" id="resume">Tiếp tục</button>
+        <button id="restart">Chơi lại</button>
+        <button id="how">Hướng dẫn chơi</button>
+        <button id="home">Về menu</button>
+      </div>
+    </div>
+    <div class="veil" id="guide" hidden>
+      <div class="card">
+        <h2>HƯỚNG DẪN</h2>
+        <table>
+          <tr>
+            <th>Thao tác</th>
+            <th>P1 · KAI</th>
+            <th>P2 · ONI</th>
+          </tr>
+          <tr>
+            <td>Trái / phải</td>
+            <td>A / D</td>
+            <td>← / →</td>
+          </tr>
+          <tr>
+            <td>Né xa / gần camera</td>
+            <td>W / S</td>
+            <td>↑ / ↓</td>
+          </tr>
+          <tr>
+            <td>Nhảy</td>
+            <td>Space</td>
+            <td>Enter</td>
+          </tr>
+          <tr>
+            <td>Đấm</td>
+            <td>J</td>
+            <td>1</td>
+          </tr>
+          <tr>
+            <td>Đá</td>
+            <td>K</td>
+            <td>2</td>
+          </tr>
+          <tr>
+            <td>Giữ đỡ</td>
+            <td>L</td>
+            <td>3</td>
+          </tr>
+          <tr>
+            <td>Chiêu nộ</td>
+            <td>U</td>
+            <td>4</td>
+          </tr>
+        </table>
+        <p>
+          Thắng 2 hiệp để giành chiến thắng. Mỗi hiệp 60 giây. Hết giờ, ai nhiều máu hơn sẽ thắng. Khi hòa, trận
+          đấu tiếp tục đến khi có chênh lệch máu. Nếu cùng gục, mỗi bên hồi 1 máu.
+        </p>
+        <p>
+          <b>Combo</b>
+          · Bấm đấm → đấm → đá khi từng đòn chạm đích. Nhấn nhanh một phím né khi đối thủ bắt đầu đá để lách
+          sang bên. Giữ phím để tiếp tục di chuyển. Đỡ giảm sát thương nhưng vẫn mất máu.
+        </p>
+        <p>
+          <b>Nộ</b>
+          · Đánh trúng hoặc chịu đòn để tích nộ. Khi đầy, Kai lướt tới tung Lôi quyền, Oni xoay người tung Hỏa
+          cước quét rộng.
+        </p>
+        <p>Esc để tạm dừng. P2 dùng được cả hàng số và bàn phím số khi bật Num Lock.</p>
+        <button class="primary" id="closeGuide">Đã hiểu</button>
+      </div>
+    </div>
+    <div id="error" hidden></div>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script>
+      'use strict';
+      const $ = (id) => document.getElementById(id),
+        T = window.THREE;
+      function fail(msg) {
+        $('error').textContent = msg;
+        $('error').hidden = false;
+      }
+      if (!T) {
+        fail('Không tải được Three.js. Kiểm tra kết nối Internet và tải lại trang.');
+        throw Error('Three.js');
+      }
+      const { sin, cos, PI, abs, min, max, hypot } = Math,
+        clamp = (x, a = 0, b = 1) => min(b, max(a, x)),
+        mix = (a, b, k) => a + (b - a) * k,
+        V = (...args) => new T.Vector3(...args),
+        smooth = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x));
+      let renderer;
+      try {
+        renderer = new T.WebGLRenderer({
+          canvas: $('world'),
+          alpha: true,
+          antialias: true,
+          powerPreference: 'low-power',
+        });
+      } catch (e) {
+        fail('Hãy bật WebGL và tăng tốc phần cứng trong trình duyệt.');
+        throw e;
+      }
+      const scene = new T.Scene(),
+        camera = new T.PerspectiveCamera(35, 1, 0.1, 80);
+      let seed = 43;
+      function rnd() {
+        seed = (seed * 16807) % 2147483647;
+        return seed / 2147483647;
+      }
+      function gradient(c, y, h, ...colors) {
+        let g = c.createLinearGradient(0, y, 0, y + h);
+        colors.forEach((color, i) => g.addColorStop(i / (colors.length - 1), color));
+        return g;
+      }
+      function glow(c, x, y, r, color) {
+        let g = c.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, color);
+        g.addColorStop(1, color.slice(0, 7) + '00');
+        c.fillStyle = g;
+        c.fillRect(x - r, y - r, r * 2, r * 2);
+      }
+      // Skyline painted once per resize
+      function skyline() {
+        seed = 47;
+        const el = $('sky'),
+          w = (el.width = Math.min(4096, Math.round((1000 * innerWidth) / innerHeight))),
+          c = el.getContext('2d');
+        el.height = 1000;
+        c.fillStyle = gradient(c, 0, 690, '#090e31', '#241755', '#643691', '#d44b92', '#ff8760');
+        c.fillRect(0, 0, w, 1000);
+        for (let i = 0; i < 440; i++) {
+          c.fillStyle = 'rgba(203,235,255,' + rnd() * 0.85 + ')';
+          c.fillRect(rnd() * w, rnd() * 440, rnd() * 2 + 1, 1.7);
+        }
+        glow(c, w / 2, 450, 540, '#ff595898');
+        c.save();
+        c.beginPath();
+        c.arc(w / 2, 470, 205, 0, PI * 2);
+        c.clip();
+        c.fillStyle = gradient(c, 260, 390, '#fff7b2', '#ff9c57', '#ff3267');
+        c.fillRect(0, 240, w, 136);
+        for (let j = 0; j < 12; j++) c.fillRect(0, 378 + j * 26, w, 23 - j * 1.6);
+        c.restore();
+        for (let i = 0; i < 95; i++) {
+          let x = rnd() * w,
+            y = 160 + rnd() * 370,
+            l = rnd() * 280 + 10;
+          c.fillStyle = i % 2 ? '#ff84ae31' : '#c799ff1f';
+          c.beginPath();
+          c.moveTo(x - l, y);
+          c.lineTo(x, y - rnd() * 10);
+          c.lineTo(x + l * 0.8, y);
+          c.fill();
+        }
+        for (let layer = 0; layer < 3; layer++) {
+          let x = -15;
+          while (x < w) {
+            let wide = 26 + rnd() * (50 + layer * 29),
+              edge = (abs(x + wide / 2 - w / 2) * 2) / w;
+            let y = 540 + layer * 42 - rnd() * 170 - edge ** 2 * 310;
+            if (layer === 2 && rnd() > 0.73) y -= 110;
+            let color = ['#874180', '#432569', '#161339'][layer];
+            c.fillStyle = color;
+            c.fillRect(x, y, wide, 850);
+            if (rnd() > 0.37) {
+              c.fillRect(x + wide * 0.15, y - 17, wide * 0.6, 18);
+              c.fillRect(x + wide * 0.4, y - 74, 3, 74);
+              c.fillStyle = '#ff527f';
+              c.fillRect(x + wide * 0.4, y - 76, 4, 4);
+              glow(c, x + wide * 0.4, y - 74, 13, '#ff325fcc');
+            }
+            c.fillStyle = '#ff86af35';
+            c.fillRect(x, y, wide, 3);
+            c.fillRect(x + (x < w / 2 ? wide - 6 : 0), y, 6, 710 - y);
+            if (layer) {
+              let tint = rnd() > 0.5 ? '#45e4ff' : '#ff427e';
+              for (let k = 6; k < wide - 6; k += 10)
+                for (let yy = y + 12; yy < 720; yy += 12) {
+                  if (rnd() < 0.47) continue;
+                  c.fillStyle = (rnd() < 0.78 ? tint : '#ffe5ac') + (rnd() < 0.4 ? 'be' : '47');
+                  c.fillRect(x + k, yy, 5, 4);
+                }
+              if (rnd() < 0.56) {
+                c.fillStyle = tint;
+                c.fillRect(x + 4, y + 5, 4, wide * 1.45);
+                glow(c, x, y + wide * 0.65, wide, tint + '43');
+              }
+              if (layer === 2 && wide > 82 && edge > 0.71 && edge < 0.96) {
+                c.fillStyle = '#111033';
+                c.fillRect(x + wide * 0.36, y + 14, wide * 0.52, 195);
+                c.strokeStyle = tint;
+                c.lineWidth = 3;
+                c.strokeRect(x + wide * 0.36, y + 14, wide * 0.52, 195);
+                c.fillStyle = tint;
+                c.font = 'bold 30px monospace';
+                [...'NEON'].forEach((ch, i) => c.fillText(ch, x + wide * 0.62 - 9, y + 53 + 44 * i));
+              }
+            }
+            x += wide + 2;
+          }
+        }
+        glow(c, w * 0.1, 520, 340, '#144aff6a');
+        glow(c, w * 0.9, 540, 360, '#ff206e57');
+      }
+      // Arena and lighting
+      function texture(n, paint) {
+        const el = document.createElement('canvas');
+        el.width = el.height = n;
+        paint(el.getContext('2d'), n);
+        const t = new T.CanvasTexture(el);
+        t.colorSpace = T.SRGBColorSpace;
+        return t;
+      }
+      const deck = texture(1536, (c, n) => {
+        c.translate(n / 2, n / 2);
+        c.fillStyle = '#1c1c3b';
+        c.fillRect(-768, -768, n, n);
+        for (let i = -8; i < 8; i++)
+          for (let j = -8; j < 8; j++) {
+            c.fillStyle = 'rgba(104,129,180,' + (0.08 + rnd() * 0.16) + ')';
+            c.fillRect(i * 96 + 1, j * 96 + 1, 94, 94);
+            c.fillStyle = '#090e29';
+            c.fillRect(i * 96 + 5, j * 96 + 5, 3, 3);
+            c.fillRect(i * 96 + 88, j * 96 + 88, 3, 3);
+          }
+        for (let i = 0; i < 9000; i++) {
+          c.fillStyle = '#adadff12';
+          c.fillRect(rnd() * n - 768, rnd() * n - 768, rnd() * 23, 1);
+        }
+        function ring(r, line, color) {
+          c.beginPath();
+          c.arc(0, 0, r, 0, 2 * PI);
+          c.strokeStyle = color;
+          c.lineWidth = line;
+          c.stroke();
+        }
+        ring(657, 72, '#0b1025');
+        ring(539, 10, '#8e94c1');
+        ring(60, 3, '#a8ace7');
+        ring(164, 6, '#676993');
+        ring(172, 2, '#989bd2');
+        for (let i = 0; i < 2; i++) {
+          let col = i ? '#ff2a53' : '#12f4ff';
+          c.save();
+          c.beginPath();
+          c.rect(i ? 0 : -768, -768, 768, n);
+          c.clip();
+          glow(c, i ? 330 : -330, 0, 440, col + '4a');
+          c.shadowColor = col;
+          c.shadowBlur = 16;
+          ring(625, 7, col);
+          ring(687, 6, col);
+          ring(523, 4, col);
+          ring(179, 3, col);
+          c.setLineDash([24, 11]);
+          ring(649, 12, col);
+          ring(203, 5, col + 'af');
+          c.restore();
+        }
+        c.rotate(-0.78);
+        c.fillStyle = '#a8ace788';
+        for (let i = -1; i <= 1; i++) c.fillRect(i * 19 - 6, -32, 12, 64);
+      });
+      deck.anisotropy = 4;
+      function put(parent, obj, x = 0, y = 0, z = 0) {
+        parent.add(obj);
+        obj.position.set(x, y, z);
+        return obj;
+      }
+      const group = (p, ...pos) => put(p, new T.Group(), ...pos);
+      const floor = put(scene, new T.Mesh(new T.CircleGeometry(7, 80), new T.MeshBasicMaterial({ map: deck })));
+      floor.rotation.x = -PI / 2;
+      const boxG = new T.BoxGeometry(),
+        mats = new Map();
+      function mat(color, lit = true) {
+        let k = color + ':' + lit;
+        if (!mats.has(k))
+          mats.set(
+            k,
+            lit
+              ? new T.MeshPhongMaterial({ color, shininess: 22, specular: 0x333344, flatShading: true })
+              : new T.MeshBasicMaterial({ color }),
+          );
+        return mats.get(k);
+      }
+      function mesh(p, g, m, x, y, z, w, h, d) {
+        const o = put(p, new T.Mesh(g, m), x, y, z);
+        o.scale.set(w, h, d);
+        return o;
+      }
+      function box(p, c, x, y, z, w, h, d, lit = true) {
+        return mesh(p, boxG, mat(c, lit), x, y, z, w, h, d);
+      }
+      const borderG = new T.BoxGeometry();
+      const rail = new T.InstancedMesh(borderG, mat(0x171428), 48);
+      const led = new T.InstancedMesh(borderG, mat(0xffffff, false), 48);
+      scene.add(rail, led);
+      for (let i = 0; i < 48; i++) {
+        const a = (i * PI) / 24,
+          p = group(scene, sin(a) * 6.68, 0, cos(a) * 6.68);
+        p.rotation.y = a;
+        for (const [batch, y, z, w, h, d] of [
+          [rail, 0.085, 0, 0.89, 0.17, 0.21],
+          [led, 0.146, -0.108, 0.77, 0.035, 0.01],
+        ]) {
+          p.position.set(sin(a) * (6.68 + z), y, cos(a) * (6.68 + z));
+          p.scale.set(w, h, d);
+          p.updateMatrix();
+          batch.setMatrixAt(i, p.matrix);
+        }
+        led.setColorAt(i, new T.Color(i < 24 ? 0xff3459 : 0x13e8ff));
+        scene.remove(p);
+      }
+      const halo = texture(128, (c, n) => glow(c, 64, 64, 64, '#ffffff'));
+      const shadowMap = texture(128, (c) => {
+        let g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
+        g.addColorStop(0, '#08051bfc');
+        g.addColorStop(0.55, '#08051bce');
+        g.addColorStop(1, '#08051b00');
+        c.fillStyle = g;
+        c.fillRect(0, 0, 128, 128);
+      });
+      function patch(map, color, w, h) {
+        let o = put(
+          scene,
+          new T.Mesh(
+            new T.PlaneGeometry(w, h),
+            new T.MeshBasicMaterial({ map, color, transparent: true, depthWrite: false }),
+          ),
+          0,
+          0.007,
+          0,
+        );
+        o.rotation.x = -PI / 2;
+        return o;
+      }
+      function flare(parent, color, x, y, z, s) {
+        const o = put(
+          parent,
+          new T.Sprite(
+            new T.SpriteMaterial({
+              map: halo,
+              color,
+              blending: T.AdditiveBlending,
+              transparent: true,
+              depthWrite: false,
+            }),
+          ),
+          x,
+          y,
+          z,
+        );
+        o.scale.set(s, s, 1);
+        return o;
+      }
+      put(scene, new T.HemisphereLight(0xfaf4ff, 0xc9a2ea, 1.48));
+      const keyLight = put(scene, new T.DirectionalLight(0xffeee1, 2.07), 4, 8, 6);
+      keyLight.castShadow = true;
+      Object.assign(keyLight.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 0.1, far: 22 });
+      keyLight.shadow.camera.updateProjectionMatrix();
+      keyLight.shadow.mapSize.set(1024, 1024);
+      keyLight.shadow.bias = -0.0006;
+      renderer.shadowMap.type = T.PCFShadowMap;
+      const catcher = put(
+        scene,
+        new T.Mesh(floor.geometry, new T.ShadowMaterial({ opacity: 0.39, depthWrite: false })),
+        0,
+        0.005,
+        0,
+      );
+      catcher.rotation.x = -PI / 2;
+      catcher.receiveShadow = true;
+      put(scene, new T.DirectionalLight(0x49baff, 2.5), -5, 4, -4);
+      put(scene, new T.DirectionalLight(0xff456b, 3.1), 5, 3, -5);
+      // Sculpted silhouettes. Local +Z faces the opponent.
+      const ballG = new T.SphereGeometry(1, 14, 10),
+        cloth = new Map();
+      function fabric(c) {
+        if (!cloth.has(c)) cloth.set(c, new T.MeshStandardMaterial({ color: c, roughness: 0.91 }));
+        return cloth.get(c);
+      }
+      function oval(p, c, x, y, z, w, h, d) {
+        return mesh(p, ballG, fabric(c), x, y, z, w, h, d);
+      }
+      // Elliptical cross sections [height, half width, half depth, forward offset].
+      function form(p, c, rows) {
+        const pts = [],
+          indices = [],
+          n = 16;
+        rows.forEach(([y, w, d, z = 0], j) => {
+          for (let i = 0; i < n; i++) {
+            let angle = (2 * PI * i) / n,
+              k = j * n + i,
+              m = j * n + ((i + 1) % n);
+            pts.push(w * sin(angle), y, z + d * cos(angle));
+            if (j) indices.push(k - n, m - n, k, k, m - n, m);
+          }
+        });
+        const g = new T.BufferGeometry();
+        g.setAttribute('position', new T.Float32BufferAttribute(pts, 3));
+        g.setIndex(indices);
+        g.computeVertexNormals();
+        return put(p, new T.Mesh(g, fabric(c)));
+      }
+      function tube(p, c, r1, r2 = r1) {
+        return put(p, new T.Mesh(new T.CylinderGeometry(r2, r1, 1, 14), fabric(c)));
+      }
+      function strip(p, c, a, b, r, r2 = r) {
+        const obj = tube(p, c, r, r2);
+        link(obj, V(...a), V(...b));
+        return obj;
+      }
+      const up = V(0, 1, 0),
+        tmp = V();
+      function link(obj, a, b, extra = 0) {
+        tmp.subVectors(b, a);
+        obj.scale.y = tmp.length() + extra;
+        obj.position.lerpVectors(a, b, 0.5);
+        obj.quaternion.setFromUnitVectors(up, tmp.normalize());
+      }
+      function fighter(id) {
+        const big = !!id,
+          sgn = big ? -1 : 1,
+          neon = big ? 0xff304c : 0x00f9ff,
+          skin = big ? 0xa94c29 : 0xe39860,
+          hair = big ? 0x211118 : 0x101424,
+          white = 0xe5eeff,
+          ink = 0x10122b,
+          accent = big ? 0xdf1329 : 0x008cb5,
+          pants = big ? 0xb60b20 : 0x142452,
+          edge = big ? 0xffb226 : 0x13e8ff,
+          root = group(scene),
+          body = group(root),
+          head = group(body, 0, 0.653, 0.043),
+          limbs = [],
+          tails = [];
+        const size = big ? 1.07 : 0.94;
+        body.scale.x = size;
+        oval(root, pants, 0, 0.914, 0, 0.275, 0.151, 0.195);
+        form(body, big ? skin : white, [
+          [-0.16, 0.233, 0.161],
+          [0, 0.228, 0.152],
+          [0.17, 0.27, 0.171],
+          [0.327, 0.357, 0.19],
+          [0.4, 0.334, 0.16],
+          [0.477, 0.15, 0.12],
+          [0.487, 0, 0],
+        ]);
+        const neck = tube(body, skin, 0.122, 0.094);
+        neck.scale.y = 0.265;
+        neck.position.y = 0.512;
+        for (const s of [-1, 1]) {
+          if (big) {
+            oval(body, skin, 0.15 * s, 0.31, 0.112, 0.177, 0.128, 0.102).rotation.z = 0.09 * s;
+            for (let j = 0; j < 3; j++) oval(body, skin, s * 0.083, 0.149 - 0.09 * j, 0.13, 0.085, 0.062, 0.05);
+          } else {
+            oval(body, white, 0.19 * s, 0.305, 0.061, 0.17, 0.188, 0.137).rotation.z = -s * 0.29;
+            strip(body, ink, [s * 0.152, 0.469, 0.15], [-s * 0.022, 0.14, 0.188], 0.043, 0.033);
+            strip(body, accent, [s * 0.174, 0.474, 0.189], [-s * 0.002, 0.155, 0.221], 0.014);
+          }
+        }
+        if (!big) oval(body, skin, 0, 0.365, 0.124, 0.121, 0.13, 0.061);
+        form(body, accent, [
+          [-0.147, 0.28, 0.193],
+          [-0.083, 0.279, 0.195],
+          [-0.041, 0.254, 0.178],
+        ]);
+        form(body, edge, [
+          [-0.093, 0.283, 0.199],
+          [-0.077, 0.283, 0.199],
+        ]);
+        if (!big) {
+          oval(body, accent, 0.09, -0.107, 0.196, 0.065, 0.061, 0.05);
+          for (const s of [-1, 1])
+            strip(body, accent, [0.09, -0.11, 0.198], [0.1 + s * 0.132, -0.39 + s * 0.05, 0.26], 0.031, 0.039);
+        }
+        // Cheekbones, jaw, ears and expression
+        form(head, skin, [
+          [-0.127, 0, 0, 0.097],
+          [-0.108, 0.087, 0.099, 0.064],
+          [-0.044, 0.142, 0.141, 0.024],
+          [0.046, 0.17, 0.174, 0.006],
+          [0.115, 0.17, 0.177],
+          [0.203, 0.161, 0.155],
+          [0.246, 0.115, 0.129],
+          [0.27, 0, 0],
+        ]);
+        oval(head, skin, 0, 0.033, 0.178, 0.032, 0.061, 0.039).rotation.x = -0.35;
+        oval(head, 0x572326, 0, -0.046, 0.168, 0.056, 0.008, 0.009);
+        for (const s of [-1, 1]) {
+          oval(head, skin, s * 0.163, 0.035, -0.011, 0.037, 0.059, 0.032);
+          const eye = group(head, s * 0.075, 0.069, 0.157);
+          eye.rotation.y = s * 0.43;
+          oval(eye, 0xfff8eb, 0, 0, 0.003, 0.048, 0.021, 0.012).rotation.z = 0.17 * s;
+          oval(eye, hair, -s * 0.009, 0, 0.015, 0.017, 0.02, 0.008);
+          oval(eye, hair, 0, 0.029, 0.01, 0.065, 0.014, 0.014).rotation.z = 0.29 * s;
+          oval(head, hair, 0.153 * s, 0.115, 0.035, 0.027, 0.085, 0.041);
+          if (big) {
+            strip(head, hair, [0.15 * s, 0.061, 0.051], [0.075 * s, -0.093, 0.122], 0.021, 0.044);
+            oval(head, hair, 0.044 * s, -0.027, 0.167, 0.054, 0.015, 0.015).rotation.z = -s * 0.25;
+            oval(head, edge, s * 0.182, -0.012, 0, 0.016, 0.018, 0.016);
+          }
+        }
+        oval(head, hair, 0, 0.124, -0.079, 0.187, 0.18, 0.15);
+        oval(head, hair, 0, 0.209, -0.017, 0.188, 0.107, 0.207);
+        if (big) {
+          oval(head, hair, 0, -0.098, 0.095, 0.135, 0.064, 0.088);
+          oval(head, hair, 0, -0.07, 0.172, 0.035, 0.031, 0.014);
+          oval(head, accent, 0, 0.29, -0.119, 0.082, 0.055, 0.083);
+          oval(head, hair, 0, 0.357, -0.143, 0.114, 0.098, 0.12);
+        } else {
+          form(head, accent, [
+            [0.131, 0.184, 0.205, -0.012],
+            [0.186, 0.19, 0.213, -0.012],
+          ]);
+          form(head, edge, [
+            [0.14, 0.187, 0.209, -0.012],
+            [0.151, 0.188, 0.211, -0.012],
+          ]);
+          for (let j = -3; j <= 3; j++) {
+            const x = j * 0.043;
+            strip(
+              head,
+              hair,
+              [x, 0.237, 0.039],
+              [x * 1.56 - 0.048, 0.407 - abs(j) * 0.035, -0.174 + sin(j * 4) * 0.105],
+              0.085,
+              0.002,
+            );
+          }
+          strip(head, hair, [-0.066, 0.257, 0.129], [-0.104, 0.099, 0.184], 0.059, 0.002);
+          for (let j = 0; j < 2; j++) {
+            const tail = group(head, j * 0.06, 0.156, -0.19);
+            tails.push(tail);
+            box(tail, j ? edge : accent, 0, 0, -0.25, 0.029, 0.048, j ? 0.42 : 0.59);
+          }
+        }
+        for (const s of [-1, 1]) {
+          const lead = s === sgn,
+            side = s * size,
+            r = big ? 0.139 : 0.105;
+          const pad = oval(root, skin, 0, 0, 0, r * 1.11, r * 1.12, r * 1.1);
+          const elbowJoint = oval(root, skin, 0, 0, 0, r * 0.8, r * 0.8, r * 0.8);
+          const arm = form(root, skin, [
+            [-0.55, 0.063, 0.063],
+            [-0.33, r * 0.86, r * 0.86],
+            [0, r, r],
+            [0.42, r * 0.72, r * 0.72],
+            [0.52, 0.06, 0.06],
+          ]);
+          const bracer = form(root, skin, [
+            [-0.61, 0, 0],
+            [-0.48, r * 0.73, r * 0.73],
+            [-0.23, r * 0.9, r * 0.9],
+            [0.45, 0.075, 0.075],
+            [0.51, 0, 0],
+          ]);
+          const band = tube(root, big ? ink : accent, r * 0.98, r * 0.96);
+          const fist = group(root),
+            foot = group(root);
+          fist.scale.setScalar(big ? 1.1 : 1);
+          oval(fist, accent, 0, 0, 0, 0.116, 0.124, 0.134);
+          oval(fist, big ? ink : white, 0, -0.086, -0.039, 0.106, 0.063, 0.105);
+          for (let j = -1.5; j <= 1.5; j++) oval(fist, skin, j * 0.045, 0.015, 0.108, 0.025, 0.053, 0.033);
+          oval(fist, skin, -s * 0.097, -0.013, 0.052, 0.035, 0.067, 0.042).rotation.z = s * 0.46;
+          const aura = flare(fist, neon, 0, 0, 0, 1.07);
+          aura.visible = false;
+          const thigh = form(root, pants, [
+            [-0.55, 0.11, 0.11],
+            [-0.32, 0.158, 0.158],
+            [0.2, 0.144, 0.144],
+            [0.42, 0.15, 0.15],
+            [0.47, 0, 0],
+          ]);
+          const hem = tube(thigh, edge, 0.158);
+          hem.position.y = 0.368;
+          hem.scale.y = 0.045;
+          const shin = tube(root, big ? ink : pants, 0.114, 0.078);
+          const greave = tube(root, big ? ink : pants, 0.118, 0.098);
+          const knee = oval(root, big ? skin : pants, 0, 0, 0, 0.12, 0.124, 0.116);
+          oval(foot, big ? skin : white, 0, -0.016, 0.063, 0.103, 0.089, 0.198);
+          oval(foot, big ? ink : accent, 0, 0.034, -0.009, 0.106, 0.098, 0.112);
+          if (!big) oval(foot, ink, 0, -0.077, 0.067, 0.11, 0.032, 0.204);
+          const footGlow = flare(foot, neon, 0, 0, 0.1, 1.36);
+          footGlow.visible = false;
+          limbs.push({
+            elbowJoint,
+            s,
+            side,
+            lead,
+            arm,
+            pad,
+            bracer,
+            band,
+            fist,
+            aura,
+            thigh,
+            shin,
+            greave,
+            knee,
+            foot,
+            footGlow,
+            shade: patch(shadowMap, 0xffffff, 0.79, 0.8),
+          });
+        }
+        root.traverse((o) => {
+          if (o.isMesh) o.castShadow = true;
+        });
+        return {
+          id,
+          root,
+          head,
+          body,
+          limbs,
+          tails,
+          neon,
+          shadow: patch(shadowMap, 0xffffff, 2.38, 1.34),
+          shine: patch(halo, neon, 2.4, 3.4),
+          speed: big ? 2.63 : 3.22,
+          power: big ? 1.2 : 1,
+          rate: big ? 0.9 : 1.12,
+        };
+      }
+      const players = [fighter(0), fighter(1)];
+      let phase = 'menu',
+        gameTime = 0,
+        solo = true,
+        level = 1,
+        high = true,
+        seconds,
+        round,
+        wins,
+        delay,
+        freeze = 0,
+        shake = 0,
+        paused = false;
+      const menu = () => phase === 'menu',
+        names = ['KAI', 'ONI'];
+      // Pose solver, also used by the collision simulation
+      function pose(p) {
+        const { id, root, body, head, limbs, atk } = p,
+          t = gameTime + id * 2,
+          breath = sin(t * 3.8) * 0.024,
+          step = sin(p.walk) * p.moving,
+          hurt = clamp(p.stun * 6),
+          guard = p.cover,
+          air = clamp(p.y * 3),
+          dead = smooth(p.fall),
+          kick = atk?.kick,
+          superMove = atk?.special,
+          spin = superMove && id,
+          reach = atk
+            ? smooth((atk.t - atk.start * 0.25) / (atk.start * 0.82)) *
+              (1 - smooth((atk.t - atk.end + 0.02) / (atk.total - atk.end)))
+            : 0,
+          wind = atk ? sin(PI * clamp(atk.t / atk.start)) : 0,
+          twist = spin ? 2 * PI * smooth(atk.t / atk.start) : 0;
+        root.position.set(p.x, p.y + 0.16 * dead, p.z);
+        root.rotation.order = 'YXZ';
+        root.rotation.set(-dead * 1.47, p.face + twist, 0);
+        root.position.x -= sin(p.face) * dead * 0.49;
+        root.position.z -= cos(p.face) * dead * 0.49;
+        const torso = 1.06 + breath - 0.07 * guard - 0.06 * wind - 0.048 * abs(step) - hurt * 0.05;
+        body.position.set(0, torso, 0.045 + reach * (kick ? -0.15 : 0.16) - 0.17 * hurt);
+        body.rotation.set(
+          0.12 + guard * 0.14 - hurt * 0.36 + reach * (kick ? -0.51 : 0.1),
+          0.27 * (id ? 1 : -1) * (1 - reach),
+          step * 0.03,
+        );
+        head.rotation.set(-0.11 + guard * 0.09, -body.rotation.y * 0.8, 0);
+        p.tails.forEach((o, j) => {
+          o.rotation.x = sin(t * 5 + j) * 0.1 - 0.13 + j * 0.36;
+          o.rotation.y = 0.18 * j + 0.11 * sin(t * 4);
+        });
+        for (const l of limbs) {
+          const { s, lead, side } = l,
+            a = lead ? 1 : -1,
+            attack = atk && (atk.second ? !lead : lead),
+            punch = attack && !kick ? reach : 0,
+            k = attack && kick ? reach : 0,
+            base = a * 0.233;
+          const shoulder = V(0.32 * side, torso + 0.325, 0.039 + base * 0.45 + body.position.z + 0.12 * punch);
+          l.pad.position.copy(shoulder);
+          l.pad.rotation.z = -s * (0.18 + 0.24 * punch);
+          const hand = V(
+            side * mix(0.3, 0.176, guard),
+            torso + (lead ? 0.414 : 0.442) + guard * 0.197 + breath * a - 0.09 * step * a,
+            0.445 + base * 0.7 + guard * (lead ? -0.14 : 0.12) - 0.135 * hurt - 0.14 * wind,
+          );
+          hand.lerp(V(0.078 * s, 1.48 + (atk?.second ? 0.185 : 0), superMove ? 1.51 : 1.325), punch);
+          const elbow = V(0.398 * side, torso + 0.012 + guard * 0.22, 0.218 + base * 0.76 - 0.17 * wind);
+          elbow.lerp(V(0.21 * s, hand.y - 0.055, 0.883), punch);
+          l.elbowJoint.position.copy(elbow);
+          link(l.arm, shoulder, elbow, 0.035);
+          link(l.bracer, elbow, hand, 0.05);
+          link(l.band, elbow.clone().lerp(hand, 0.23), elbow.clone().lerp(hand, 0.36));
+          l.fist.position.copy(hand);
+          l.fist.rotation.x = -0.26 * (1 - punch);
+          l.fist.rotation.z = s * 0.25;
+          const hip = V(0.155 * side, torso - 0.105, 0),
+            ankle = V(
+              0.243 * side,
+              0.112 + max(0, a * step) * 0.178 + air * (lead ? 0.36 : 0.116),
+              base * 1.63 + 0.25 * a * step,
+            );
+          const knee = V(
+            0.264 * side,
+            0.54 - 0.06 * guard + 0.14 * max(0, a * step) + 0.36 * air,
+            base * 1.11 + 0.198 + 0.175 * a * step,
+          );
+          knee.lerp(V(0.134 * s, 1.186, 0.679), k);
+          ankle.lerp(V(s * 0.065, spin ? 1.56 : 1.18, spin ? 1.64 : 1.446), k);
+          if (attack && kick) {
+            knee.y += wind * 0.26;
+            ankle.y += wind * 0.29;
+          }
+          link(l.thigh, hip, knee, 0.07);
+          link(l.shin, knee, ankle, 0.07);
+          link(
+            l.greave,
+            knee
+              .clone()
+              .lerp(ankle, 0.18)
+              .add(V(0, 0, 0.007)),
+            knee
+              .clone()
+              .lerp(ankle, 0.79)
+              .add(V(0, 0, 0.007)),
+          );
+          l.knee.position.copy(knee);
+          l.knee.position.z += 0.012;
+          l.foot.position.copy(ankle);
+          l.foot.rotation.set(-0.4 * k, 0.23 * s * (1 - k), 0);
+          l.aura.visible = !!(superMove && attack && !kick);
+          l.footGlow.visible = !!(superMove && attack && kick);
+        }
+        root.updateMatrixWorld(true);
+      }
+      function shadows(p) {
+        p.shadow.position.set(p.x, 0.01, p.z);
+        p.shadow.rotation.z = -p.face;
+        p.shadow.material.opacity = 0.92 - 0.34 * p.y;
+        p.shine.position.set(p.x, 0.008, p.z + 0.38);
+        p.shine.material.opacity = (p.atk?.special ? 0.76 : 0.28) - p.y * 0.12;
+        for (const l of p.limbs) {
+          l.foot.getWorldPosition(tmp);
+          l.shade.position.set(tmp.x, 0.015, tmp.z);
+          l.shade.material.opacity = clamp(1.36 - tmp.y * 2);
+        }
+      }
+      // Procedural Web Audio effects
+      let ac,
+        noise,
+        sound = true;
+      function unlock() {
+        if (!sound) return;
+        try {
+          if (!ac) {
+            ac = new AudioContext();
+            noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+            const data = noise.getChannelData(0);
+            for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+          }
+          if (ac.state === 'suspended') ac.resume();
+        } catch {
+          sound = false;
+          $('audio').disabled = true;
+        }
+      }
+      function fx(kind) {
+        if (!sound || !ac) return;
+        function burst(from, to, dur, gain, hiss = false) {
+          const t = ac.currentTime,
+            g = ac.createGain(),
+            o = hiss ? ac.createBufferSource() : ac.createOscillator();
+          let f;
+          if (hiss) {
+            o.buffer = noise;
+            f = ac.createBiquadFilter();
+            f.type = 'bandpass';
+            o.connect(f);
+            f.connect(g);
+          } else {
+            o.type = 'sine';
+            o.connect(g);
+            f = o;
+          }
+          f.frequency.setValueAtTime(from, t);
+          f.frequency.exponentialRampToValueAtTime(to, t + dur);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(gain, t + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          g.connect(ac.destination);
+          o.start(t);
+          o.stop(t + dur);
+        }
+        switch (kind) {
+          case 'tap':
+            burst(810, 270, 0.081, 0.15);
+            break;
+          case 'swing':
+            burst(500, 3300, 0.21, 0.24, true);
+            break;
+          case 'jump':
+            burst(200, 780, 0.18, 0.21, true);
+            break;
+          case 'block':
+            burst(4600, 690, 0.15, 0.65, true);
+            burst(410, 235, 0.1, 0.15);
+            break;
+          case 'rage':
+            burst(220, 4400, 0.5, 0.72, true);
+            burst(49, 240, 0.33, 0.23);
+            break;
+          case 'ko':
+            burst(142, 29, 0.7, 0.46);
+            burst(1300, 90, 0.76, 0.53, true);
+            break;
+          default:
+            burst(162, 34, 0.24, 0.45);
+            burst(3200, 210, 0.19, 0.68, true);
+        }
+      }
+      // Particle pool
+      const sparks = [],
+        shard = new T.OctahedronGeometry(1);
+      for (let i = 0; i < 72; i++) {
+        const o = put(scene, new T.Mesh(shard, new T.MeshBasicMaterial()));
+        o.visible = false;
+        sparks.push({ o, v: V(), ttl: 0 });
+      }
+      let next = 0;
+      function spray(pos, color, n, scale = 1) {
+        for (let i = 0; i < (high ? n : n * 0.52); i++) {
+          let b = sparks[next++ % sparks.length],
+            o = b.o;
+          b.ttl = (0.09 + 0.21 * Math.random()) * scale;
+          b.v
+            .set(Math.random() - 0.5, Math.random() - 0.35, Math.random() - 0.5)
+            .normalize()
+            .multiplyScalar(2 + Math.random() * 4);
+          o.visible = true;
+          o.material.color.set(i % 3 ? color : 0xffffff);
+          o.position.copy(pos);
+          o.quaternion.setFromUnitVectors(up, tmp.copy(b.v).normalize());
+          o.scale.set(0.026, 0.16 * scale, 0.026);
+        }
+      }
+      function particles(dt) {
+        for (const b of sparks)
+          if (b.o.visible) {
+            b.ttl -= dt;
+            b.o.visible = b.ttl > 0;
+            b.v.y -= dt * 8;
+            b.o.position.addScaledVector(b.v, dt);
+            b.o.scale.y *= 1 - dt * 5;
+          }
+      }
+      // Controls and AI
+      const keys = new Set(),
+        bindings = [
+          ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'Space', 'KeyJ', 'KeyK', 'KeyL', 'KeyU'],
+          ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter', 'Digit1', 'Digit2', 'Digit3', 'Digit4'],
+        ];
+      const playing = () => phase === 'fight' && !paused;
+      function queue(p, i) {
+        if (i === 4) p.jump = 0.155;
+        else if ([5, 6, 8].includes(i)) {
+          p.buffer = i;
+          p.life = 0.222;
+        }
+      }
+      addEventListener('keydown', (e) => {
+        const k = e.code.replace(/^Numpad/, 'Digit').replace('DigitEnter', 'Enter');
+        if (k === 'Escape' && !e.repeat) {
+          if (!$('guide').hidden) $('closeGuide').click();
+          else pause();
+          return;
+        }
+        if ((!playing() && (phase !== 'intro' || paused)) || !bindings.some((b) => b.includes(k))) return;
+        e.preventDefault();
+        keys.add(k);
+        if (e.repeat || !playing()) return;
+        bindings.forEach((b, i) => {
+          if (!i || !solo) queue(players[i], b.indexOf(k));
+        });
+      });
+      addEventListener('keyup', (e) =>
+        keys.delete(e.code.replace(/^Numpad/, 'Digit').replace('DigitEnter', 'Enter')),
+      );
+      addEventListener('blur', () => {
+        keys.clear();
+        if (!paused) pause();
+      });
+      function input(p, q, dt) {
+        if (!solo || !p.id) {
+          let on = (i) => +keys.has(bindings[p.id][i]);
+          p.dx = on(1) - on(0);
+          p.dz = on(3) - on(2);
+          p.block = on(7);
+          return;
+        }
+        p.think -= dt;
+        if (p.think > 0) return;
+        const d = hypot(p.x - q.x, p.z - q.z),
+          r = Math.random(),
+          wait = [0.39, 0.215, 0.115][level];
+        p.think = wait * (0.8 + Math.random() * 0.45);
+        p.block = false;
+        p.dx = 0;
+        p.dz = 0;
+        if (q.atk && d < 2.2 && Math.random() < [0.16, 0.43, 0.72][level] && !p.atk) {
+          if (r < 0.8) p.block = true;
+          else p.dz = p.z > 0 ? -1 : 1;
+          return;
+        }
+        if (p.rage >= 100 && d < 2.23 && r < 0.55) {
+          queue(p, 8);
+          return;
+        }
+        if (d > 1.59) {
+          p.dx = r < [0.66, 0.88, 0.97][level] ? -1 : 0;
+          if (abs(q.z - p.z) > 0.42) p.dz = Math.sign(q.z - p.z);
+          if (d < 2.05 && r < 0.23) queue(p, 6);
+          if (d > 2.35 && r < 0.074) queue(p, 4);
+        } else if (p.atk?.hit && r < [0.19, 0.57, 0.91][level]) queue(p, p.atk.second ? 6 : 5);
+        else if (r < [0.5, 0.68, 0.8][level]) queue(p, Math.random() < 0.58 ? 5 : 6);
+        else if (r < 0.89) {
+          p.dx = 1;
+          p.dz = Math.random() > 0.5 ? -1 : 1;
+        } else p.block = true;
+      }
+      // Match simulation. Camera-relative movement and locked strike directions
+      let yaw = 0;
+      function resetPlayer(p) {
+        Object.assign(p, {
+          hp: 100,
+          rage: 0,
+          x: (p.id ? 1 : -1) * 1.86,
+          y: 0,
+          z: 0,
+          vy: 0,
+          vx: 0,
+          vz: 0,
+          dx: 0,
+          dz: 0,
+          face: ((p.id ? -1 : 1) * PI) / 2,
+          atk: null,
+          stun: 0,
+          guard: 0,
+          cover: 0,
+          block: false,
+          life: 0,
+          jump: 0,
+          dodge: 0,
+          dodgeCd: 0,
+          prevZ: 0,
+          walk: 0,
+          moving: 0,
+          think: 0.07,
+          chain: 0,
+          chainTime: 0,
+          fall: 0,
+        });
+      }
+      function begin(p, i, second) {
+        const special = i === 8,
+          kick = i === 6 || (special && p.id === 1);
+        const [start, end, total] = special
+          ? kick
+            ? [0.313, 0.52, 0.9]
+            : [0.19, 0.38, 0.72]
+          : kick
+            ? [0.201, 0.301, 0.57]
+            : second
+              ? [0.125, 0.216, 0.388]
+              : [0.112, 0.188, 0.34];
+        p.atk = {
+          kick,
+          second,
+          special,
+          start,
+          end,
+          total,
+          t: 0,
+          hit: false,
+          damage: special ? (kick ? 32 : 28) : Math.round((kick ? 12 : second ? 8 : 7) * p.power),
+        };
+        p.life = 0;
+        if (special) p.rage = 0;
+        fx(special ? 'rage' : 'swing');
+      }
+      function move(p, q, dt) {
+        const a = p.atk;
+        p.stun = max(0, p.stun - dt);
+        p.chainTime = max(0, p.chainTime - dt);
+        if (!p.chainTime) p.chain = 0;
+        if (a && a.t >= a.total) p.atk = null;
+        const cancel =
+          a &&
+          a.hit &&
+          !a.blocked &&
+          !a.kick &&
+          !a.special &&
+          a.t >= a.end - 0.027 &&
+          (!a.second || p.buffer !== 5);
+        const free = !p.stun && (!p.atk || cancel);
+        if (!p.atk || (cancel && p.life > 0)) p.face = Math.atan2(q.x - p.x, q.z - p.z);
+        if (free && p.life > 0 && (p.buffer !== 8 || p.rage >= 100) && (!p.y || p.buffer !== 8))
+          begin(p, p.buffer, !!(cancel && p.buffer === 5));
+        if (!p.atk && !p.stun && p.jump > 0 && !p.y) {
+          p.vy = 5.75;
+          p.jump = 0;
+          fx('jump');
+        }
+        p.guard = +(!p.atk && !p.stun && !p.y && p.block && !p.vy);
+        p.cover = mix(p.cover, p.guard, 1 - Math.exp(-dt * 31));
+        p.jump -= dt;
+        p.life -= dt;
+        // A fresh sidestep gives a brief lateral burst, with no invincibility.
+        if (p.dz && !p.dx && !p.prevZ && p.dodgeCd <= 0 && !p.y && !p.stun && !p.guard && !p.atk) {
+          p.dodge = 0.144;
+          p.dodgeCd = 0.51;
+        }
+        p.prevZ = p.dz;
+        p.dodge -= dt;
+        p.dodgeCd -= dt;
+        const m = hypot(p.dx, p.dz),
+          speed = p.stun ? 0 : p.atk ? (p.y ? 0.43 : 0) : p.guard ? 0.26 : 1,
+          step = ((speed * p.speed * dt) / max(1, m)) * (p.dodge > 0 && p.dz && !p.dx ? 2.72 : 1);
+        p.moving = mix(p.moving, m ? speed : 0, 1 - Math.exp(-dt * 24));
+        p.walk += dt * 11 * p.moving;
+        p.x += (p.dx * cos(yaw) + p.dz * sin(yaw)) * step + p.vx * dt;
+        p.z += (-p.dx * sin(yaw) + p.dz * cos(yaw)) * step + p.vz * dt;
+        p.vx *= Math.exp(-10 * dt);
+        p.vz *= Math.exp(-10 * dt);
+        p.vy -= 16 * dt;
+        p.y = max(0, p.y + p.vy * dt);
+        if (!p.y) p.vy = 0;
+        const b = p.atk;
+        if (!b) return;
+        b.t += dt * p.rate;
+        if (b.t <= b.start + 0.02) {
+          const lunge =
+            ((b.special ? (p.id ? 0.48 : 1.42) : b.kick ? 0.25 : 0.202) * dt * p.rate) / (b.start + 0.02);
+          const advance = min(lunge, max(0, hypot(q.x - p.x, q.z - p.z) - 1.19));
+          p.x += sin(p.face) * advance;
+          p.z += cos(p.face) * advance;
+        }
+      }
+      function confine() {
+        const [a, b] = players;
+        for (let k = 0; k < 3; k++) {
+          let dx = b.x - a.x,
+            dz = b.z - a.z,
+            d = hypot(dx, dz) || 0.00001;
+          const gap = ((clamp(d, 1.19, 7.7) - d) * 0.5) / d;
+          a.x -= dx * gap;
+          a.z -= dz * gap;
+          b.x += dx * gap;
+          b.z += dz * gap;
+          for (const p of players) {
+            let s = min(1, 4.78 / (hypot(p.x, p.z) || 1));
+            p.x *= s;
+            p.z *= s;
+          }
+        }
+        const angle = Math.atan2(a.z - b.z, b.x - a.x);
+        yaw += clamp(Math.atan2(sin(angle - yaw), cos(angle - yaw)), -0.025, 0.025);
+      }
+      // Overlap of animated strike spheres with body, head, legs and raised gloves
+      function point(obj, x = 0, y = 0, z = 0) {
+        return V(x, y, z).applyMatrix4(obj.matrixWorld);
+      }
+      function contact(p, q) {
+        const a = p.atk;
+        if (!a || a.hit || a.t < a.start * (a.special && p.id ? 0.793 : 0.71) || a.t > a.end) return null;
+        const l = p.limbs.find((l) => l.lead !== a.second);
+        const strikes = a.kick
+          ? [
+              [point(l.foot, 0, 0, 0.155), 0.176],
+              [point(l.greave), 0.15],
+              [point(l.knee), 0.14],
+            ]
+          : [
+              [point(l.fist, 0, 0, 0.058), p.id ? 0.193 : 0.171],
+              [point(l.bracer), 0.14],
+            ];
+        const targets = [
+          [point(q.head, 0, 0.08, 0.025), 0.201],
+          [point(q.body, 0, 0.29, 0.048), 0.268],
+          [point(q.body, 0, -0.01, 0), 0.246],
+        ];
+        for (const v of q.limbs) {
+          targets.push([point(v.thigh), 0.158], [point(v.pad), q.id ? 0.15 : 0.117]);
+          if (q.guard) targets.unshift([point(v.fist), 0.194], [point(v.bracer), 0.167]);
+        }
+        for (const [s, r] of strikes)
+          for (const [t, h] of targets)
+            if (s.distanceToSquared(t) < (r + h) ** 2)
+              return { p, q, a, pos: s.lerp(t, r / (r + h)), guard: q.guard };
+        return null;
+      }
+      function impact({ p, q, a, pos, guard }) {
+        a.hit = true;
+        a.blocked = guard;
+        let dmg = guard ? Math.ceil(a.damage * 0.13) : a.damage;
+        q.hp = max(0, q.hp - dmg);
+        q.rage = min(100, q.rage + (guard ? 5 : 14));
+        if (!a.special) p.rage = min(100, p.rage + (guard ? 6 : 18));
+        if (!guard) {
+          q.atk = null;
+          q.stun = a.special ? 0.48 : a.kick ? 0.34 : 0.238;
+          q.chainTime = 0;
+          p.chain++;
+          p.chainTime = 0.56;
+        }
+        let force = guard ? 2 : a.special ? 13 : a.kick ? 7 : 2.08;
+        q.vx = force * sin(p.face);
+        q.vz = force * cos(p.face);
+        freeze = a.special ? 0.115 : guard ? 0.04 : 0.063;
+        shake = guard ? 0.023 : a.special ? 0.142 : 0.062;
+        fx(guard ? 'block' : 'hit');
+        spray(pos, guard ? 0x79eaff : a.special ? p.neon : 0xffae34, a.special ? 46 : 19, a.special ? 1.58 : 1);
+      }
+      function tick(dt) {
+        if (paused) return;
+        if (freeze > 0) {
+          freeze -= dt;
+          return;
+        }
+        gameTime += dt;
+        particles(dt);
+        shake *= Math.exp(-15 * dt);
+        if (menu()) return;
+        const [a, b] = players;
+        if (phase === 'intro') {
+          delay -= dt;
+          if (delay <= 0) {
+            phase = 'fight';
+            delay = 0.54;
+            fx('swing');
+          }
+        } else if (phase === 'fight') {
+          if (seconds > 0 && seconds <= dt && a.hp === b.hp) delay = 0;
+          delay -= dt;
+          seconds = max(0, seconds - dt);
+          input(a, b, dt);
+          input(b, a, dt);
+          move(a, b, dt);
+          move(b, a, dt);
+          confine();
+          players.forEach(pose);
+          const hits = [contact(a, b), contact(b, a)].filter(Boolean);
+          hits.forEach(impact);
+          for (const p of players)
+            if (p.atk?.special && !p.atk.hit && p.atk.t < p.atk.end) {
+              const l = p.limbs.find((l) => l.lead);
+              spray(point(p.id ? l.foot : l.fist), p.neon, 1, 0.65);
+            }
+          if (!a.hp && !b.hp) {
+            a.hp = b.hp = 1;
+            seconds = 0;
+            delay = 0;
+          }
+          if (!a.hp || !b.hp || (!seconds && a.hp !== b.hp)) {
+            const i = a.hp > b.hp ? 0 : 1;
+            wins[i]++;
+            phase = 'outro';
+            delay = 2.05;
+            fx('ko');
+            keys.clear();
+          }
+          return;
+        } else if (phase === 'outro') {
+          delay -= dt;
+          for (let p of players) {
+            p.y = max(0, p.y - dt * 3);
+            p.moving = 0;
+            p.atk = null;
+            p.guard = p.cover = 0;
+            if (!p.hp) p.fall += dt * 2.15;
+            else p.stun = 0;
+          }
+          if (delay <= 0) {
+            if (max(...wins) === 2) {
+              phase = 'end';
+              showDialog();
+            } else {
+              round++;
+              newRound();
+            }
+          }
+        }
+        players.forEach(pose);
+      }
+      // HUD, menus and round transitions
+      const panels = players.map(({ id }) => {
+        const el = document.createElement('div');
+        el.className = 'panel' + (id ? ' right' : '');
+        el.style.cssText = (id ? 'right' : 'left') + ':4%;--c:var(--' + (id ? 'b' : 'a') + ')';
+        el.innerHTML =
+          '<div class="name"></div><div class="bar"><b></b><i></i></div><div class="bar rage"><i></i></div> <span></span><div class="combo"></div>';
+        $('hud').append(el);
+        return el;
+      });
+      function label(el, s) {
+        if (el.textContent !== s) el.textContent = s;
+      }
+      function updateHUD() {
+        const [a, b] = players;
+        label($('round'), 'HIỆP ' + round);
+        label($('time'), seconds ? String(Math.ceil(seconds)).padStart(2, '0') : '∞');
+        label(
+          $('call'),
+          phase === 'intro'
+            ? 'HIỆP ' + round
+            : phase === 'outro'
+              ? !a.hp || !b.hp
+                ? 'K.O.!'
+                : names[+(a.hp < b.hp)] + ' THẮNG'
+              : phase === 'fight' && delay > 0
+                ? 'ĐẤU!'
+                : phase === 'fight' && !seconds && delay > -0.92
+                  ? 'ĐÒN QUYẾT ĐỊNH'
+                  : '',
+        );
+        players.forEach((p, i) => {
+          let panel = panels[i],
+            bars = panel.querySelectorAll('i'),
+            r = panel.querySelector('.rage + span');
+          bars[0].style.transform = panel.querySelector('b').style.transform = 'scaleX(' + p.hp / 100 + ')';
+          bars[1].style.transform = 'scaleX(' + p.rage / 100 + ')';
+          r.className = p.rage === 100 ? 'full' : '';
+          label(r, p.rage === 100 ? 'NỘ [' + (i ? '4' : 'U') + ']' : 'NỘ ' + p.rage + '%');
+          label(panel.lastElementChild, p.chain > 1 && p.chainTime > 0 ? p.chain + ' HIT!' : '');
+        });
+      }
+      function clearEffects() {
+        shake = freeze = 0;
+        keys.clear();
+        sparks.forEach((b) => (b.o.visible = false));
+      }
+      function newRound() {
+        clearEffects();
+        phase = 'intro';
+        seconds = 60;
+        delay = 1.18;
+        yaw = 0;
+        players.forEach(resetPlayer);
+        panels.forEach((panel, i) => {
+          let badge = '<small>' + (i ? (solo ? 'CPU' : 'P2') : 'P1') + '</small>',
+            dots =
+              ' <span style="color:var(--lime)">' + '●'.repeat(wins[i]) + '○'.repeat(2 - wins[i]) + '</span> ';
+          panel.firstElementChild.innerHTML = i ? dots + names[i] + ' ' + badge : badge + ' ' + names[i] + dots;
+        });
+        players.forEach(pose);
+        updateHUD();
+      }
+      function start(one) {
+        solo = one;
+        round = 1;
+        wins = [0, 0];
+        paused = false;
+        $('dialog').hidden = $('menu').hidden = true;
+        $('hud').hidden = false;
+        newRound();
+      }
+      function home() {
+        clearEffects();
+        paused = false;
+        phase = 'menu';
+        $('hud').hidden = $('dialog').hidden = true;
+        $('menu').hidden = false;
+        players.forEach(resetPlayer);
+        resize();
+      }
+      function showDialog() {
+        let end = phase === 'end';
+        $('dialog').hidden = false;
+        $('resume').hidden = end;
+        label($('heading'), end ? names[+(wins[1] === 2)] + ' THẮNG!' : 'TẠM DỪNG');
+        label($('score'), 'KAI   ' + wins[0] + '  —  ' + wins[1] + '   ONI');
+      }
+      function pause() {
+        if (menu() || phase === 'end' || !$('guide').hidden) return;
+        paused = !paused;
+        keys.clear();
+        if (paused) showDialog();
+        else $('dialog').hidden = true;
+      }
+      document.addEventListener(
+        'click',
+        (e) => {
+          if (e.target.closest('button')) {
+            unlock();
+            fx('tap');
+            e.target.closest('button').blur();
+          }
+        },
+        true,
+      );
+      $('solo').onclick = () => start(true);
+      $('duo').onclick = () => start(false);
+      $('pause').onclick = $('resume').onclick = pause;
+      $('restart').onclick = () => start(solo);
+      $('home').onclick = home;
+      $('how').onclick = $('helpBtn').onclick = () => {
+        $('guide').hidden = false;
+        $('closeGuide').focus();
+      };
+      $('closeGuide').onclick = () => ($('guide').hidden = true);
+      const levels = [...$('levels').children];
+      levels.forEach(
+        (el, i) =>
+          (el.onclick = () => {
+            level = i;
+            levels.forEach((b, j) => b.classList.toggle('on', j === i));
+          }),
+      );
+      $('audio').onclick = () => {
+        sound = !sound;
+        unlock();
+        $('audio')
+          .querySelector('use')
+          .setAttribute('href', sound ? '#speaker' : '#mute');
+        if (sound) fx('tap');
+      };
+      $('quality').onclick = () => {
+        high = !high;
+        resize();
+      };
+      function resize() {
+        const w = innerWidth,
+          h = innerHeight,
+          aspect = w / h;
+        camera.aspect = aspect;
+        camera.updateProjectionMatrix();
+        renderer.shadowMap.enabled = catcher.visible = high;
+        renderer.setPixelRatio(
+          min(high ? 1.5 : 0.86, devicePixelRatio, (high ? 1920 : 1090) / w, (high ? 1200 : 700) / h),
+        );
+        renderer.setSize(w, h, false);
+        skyline();
+        label($('quality').querySelector('b'), high ? 'Cao' : 'Thấp');
+        if (menu()) {
+          const narrow = aspect <= 0.8,
+            unit = min(aspect, 1.78),
+            height = narrow ? 6.34 / aspect : (4.08 * 1.78) / max(unit, 1.25),
+            y = narrow ? height * 0.327 : height * (aspect <= 1.25 ? 0.29 : 0.292),
+            dist = height / (2 * Math.tan((35 * PI) / 360));
+          camera.position.set(0, y, dist);
+          camera.lookAt(0, y, 0);
+          players.forEach((p, i) => {
+            let offset = narrow ? 0.252 : aspect < 1.25 ? 0.317 : min(0.293, 0.56 / aspect);
+            p.x = (i ? 1 : -1) * offset * height * aspect;
+            p.face = (i ? -1 : 1) * 1.04;
+            document.querySelectorAll('.tag')[i].style.left = 50 + (i ? 1 : -1) * 100 * offset + '%';
+            pose(p);
+          });
+        }
+      }
+      addEventListener('resize', resize);
+      function track() {
+        const [a, b] = players,
+          d = hypot(a.x - b.x, a.z - b.z),
+          x = (a.x + b.x) / 2,
+          z = (a.z + b.z) / 2,
+          h = max(4.42 + d * 0.235, (d + 2.87) / camera.aspect),
+          r = h * 1.54,
+          y = 1.12 + max(a.y, b.y) * 0.38;
+        camera.position.set(x + r * sin(yaw), y + r * 0.215, z + r * cos(yaw));
+        camera.lookAt(x + shake * (Math.random() - 0.5), y + shake * (Math.random() - 0.5), z);
+      }
+      let last = performance.now(),
+        acc = 0;
+      function frame(now) {
+        const dt = min(0.085, (now - last) / 1000);
+        last = now;
+        if (!paused && phase !== 'end') {
+          acc += dt;
+          while (acc >= 1 / 120) {
+            tick(1 / 120);
+            acc -= 1 / 120;
+          }
+        }
+        if (!menu()) {
+          track();
+          updateHUD();
+        } else players.forEach(pose);
+        players.forEach(shadows);
+        renderer.render(scene, camera);
+        requestAnimationFrame(frame);
+      }
+      home();
+      requestAnimationFrame(frame);
+    </script>
+  </body>
+</html>
