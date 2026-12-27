@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Kiếm Ảnh — Đối kháng 3D</title>
+<link rel="icon" href="data:,">
+<style>/*style*/</style>
+</head>
+<body>
+<canvas id="arena" aria-label="Đấu trường Kiếm Ảnh"></canvas>
+<div id="shade"></div>
+<header>
+  <div id="logo" role="img" aria-label="Kiếm Ảnh">
+  <svg viewBox="0 0 320 116" fill="currentColor" aria-hidden="true">
+   <defs><filter id="brush" x="-10%" y="-20%" width="120%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".13 .38" numOctaves="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter></defs>
+   <g fill="#e42a19" filter="url(#brush)"><circle cx="65" cy="57" r="51"/>
+   <path d="M1 88Q39 120 85 107L46 114 14 105 25 110ZM15 37Q44 -14 97 12L66 6 50 11ZM5 98L141 83 89 97 288 87 145 101 172 99 51 107Z"/></g>
+   <g filter="url(#brush)" transform="translate(5 1) skewX(-12)">
+    <path d="M32 31L49 27 45 54 79 25 91 27 56 60 79 95 57 86 42 66 36 92 22 94Z M83 39L100 36 91 87 75 91Z M106 35L144 30 141 43 120 46 118 54 137 52 135 63 114 66 113 75 139 70 135 82 95 89Z M107 31L127 17 140 26 129 28 125 26 118 30Z M132 20L145 3 159 6 141 19Z M139 84L149 32 162 30 171 52 190 28 201 28 196 84 180 86 184 54 166 74 158 56 152 81Z"/>
+    <path transform="translate(11 1) scale(.91 1)" d="M206 86L235 34 252 29 258 85 241 86 242 73 229 75 224 84Z M233 65L242 62 243 49Z" fill-rule="evenodd"/>
+    <path d="M219 17Q225 9 237 12Q248 15 235 25L226 28 229 20 219 21Z M246 83L254 35 268 30 276 56 281 27 294 25 285 82 274 83 263 60 260 81Z M296 35L310 30 307 52 318 50 322 26 335 24 328 82 312 85 316 62 305 64 302 80 289 84Z"/>
+   </g>
+  </svg>
+  </div>
+  <nav id="tools">
+   <button data-act="help" class="tool" title="Điều khiển (H)" aria-label="Điều khiển"><i data-icon="keys"></i><span>Điều khiển</span></button>
+   <button data-act="sound" class="tool" title="Âm thanh" aria-label="Âm thanh"><i data-icon="sound"></i></button>
+   <button data-act="full" class="tool" title="Toàn màn hình" aria-label="Toàn màn hình"><i data-icon="full"></i></button>
+  </nav>
+</header>
+<main id="menu">
+  <h1><span></span>Chọn vũ khí<span></span></h1>
+  <div id="weapons" role="group" aria-label="Chọn vũ khí"></div>
+  <button data-act="start" class="brush">Giao đấu<i data-icon="go"></i></button>
+</main>
+<div id="difficulty" role="group" aria-label="Độ khó của máy" title="Độ khó của máy"><i data-icon="bars"></i><button data-act="easier" aria-label="Giảm độ khó">‹</button><span>Thường</span><button data-act="harder" aria-label="Tăng độ khó">›</button></div>
+<section id="hud" hidden>
+  <div id="top"><div class="player"></div><div id="clock"><b></b><span></span></div><div class="player enemy"></div></div>
+  <div class="tip" id="notice"></div>
+  <div id="actions"></div>
+  <button class="tool" data-act="pause" title="Tạm dừng (Esc)" aria-label="Tạm dừng"><i data-icon="pause"></i></button>
+  <div id="touch">
+    <div id="stick" aria-label="Di chuyển"><div></div></div>
+    <div id="pad"></div>
+  </div>
+</section>
+<div id="modal" hidden>
+ <article role="dialog" aria-modal="true" aria-labelledby="title">
+   <button class="tool" data-act="close" aria-label="Đóng" id="exit"><i data-icon="close"></i></button>
+   <h2 id="title"></h2>
+   <div id="content"></div>
+   <div id="options"></div>
+ </article>
+</div>
+<div id="fallback" hidden>Trình duyệt chưa bật WebGL 2. Hãy bật tăng tốc đồ họa và mở lại Kiếm Ảnh.</div>
+<!--licenses--><script>/*game*/</script></body></html>

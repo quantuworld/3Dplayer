@@ -1,0 +1,20 @@
+{
+  "name": "kiem-anh",
+  "version": "1.0.0",
+  "description": "Kiếm Ảnh – game đối kháng 3D dành cho trình duyệt",
+  "scripts": {
+    "test": "node --test",
+    "build": "node build.mjs"
+  },
+  "type": "module",
+  "dependencies": {
+    "@fontsource/anton": "^6.0.1",
+    "@fontsource/be-vietnam-pro": "^6.0.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  },
+  "private": true
+}
