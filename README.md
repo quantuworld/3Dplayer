@@ -1,5 +1,7 @@
 # 3Dplayer · NEON CLASH
 
+[Chơi NEON CLASH trên GitHub Pages](https://natsukiabet6569.github.io/3Dplayer/)
+
 Game đối kháng 3D trên trình duyệt với hai võ sĩ người. Kai di chuyển nhanh và lướt tới bằng **Lôi quyền**. Oni ra đòn mạnh và có thể xoay người tung **Hỏa cước**.
 
 ## Bắt đầu
